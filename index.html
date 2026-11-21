@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shift Attendance Monitor</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b2430;--mu:#667085;--bd:#dde3ea;--pr:#1f6feb;--g:#1a9a52;--r:#d92d20;--y:#e0a800;--b:#2a7de1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--card:#1a212a;--tx:#e8edf3;--mu:#97a3b3;--bd:#2c3642;--pr:#5b9bff;--g:#2fb870;--r:#ef5a4f;--y:#e0a800;--b:#4d94f0}}
+:root[data-theme="dark"]{--bg:#10151b;--card:#1a212a;--tx:#e8edf3;--mu:#97a3b3;--bd:#2c3642;--pr:#5b9bff;--g:#2fb870;--r:#ef5a4f;--y:#e0a800;--b:#4d94f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Bengali","Segoe UI",sans-serif;font-size:15px}
+.w{max-width:900px;margin:0 auto;padding:14px}
+h1{font-size:19px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+input{flex:1;min-width:110px}
+button{cursor:pointer}
+.pri{background:var(--pr);color:#fff;border-color:var(--pr)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:600px){.sum{grid-template-columns:repeat(6,1fr)}}
+.s{text-align:center;padding:8px 4px;border-radius:10px;border:1px solid var(--bd);background:var(--card)}
+.s b{display:block;font-size:22px}.s span{font-size:12px;color:var(--mu)}
+.wk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--bd);padding:10px 0}
+.wk:first-child{border-top:0}
+.sl{width:30px;height:30px;border-radius:50%;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.in{flex:1;min-width:150px}
+.nm{font-weight:600}.mt{color:var(--mu);font-size:12px}
+.tag{display:inline-block;background:var(--y);color:#222;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}
+.st{display:flex;gap:6px;flex-wrap:wrap}
+.st button{padding:8px 11px;font-weight:600}
+.st button.on{color:#fff;border-color:transparent}
+.st button.on[data-s=P]{background:var(--g)}
+.st button.on[data-s=P].ob{background:var(--b)}
+.st button.on[data-s=A]{background:var(--r)}
+.st button.on[data-s=O]{background:var(--y);color:#222}
+.x{color:var(--r);padding:5px 6px;line-height:0;border-color:transparent;background:none}.x svg{width:16px;height:16px;pointer-events:none}
+.em{color:var(--mu);text-align:center;padding:16px}
+.clk{cursor:pointer}
+.ro .x,.ro #ac,.ro #bk{display:none}.ro .st button{pointer-events:none}.ro .st button:not(.on){opacity:.45}
+.dr{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--bd)}
+.dr:first-of-type{border-top:0}
+.dt2{font-weight:700;display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:2px solid var(--bd)}
+.lg{font-size:12px;color:var(--mu);display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.md.on{display:flex}
+.bx{background:var(--card);border-radius:14px;padding:18px;max-width:340px;width:100%}
+.bx p{margin:0 0 14px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Shift Attendance Monitor</h1>
+
+<div class="card row">
+<label>তারিখ <input type="date" id="dt" style="flex:none"></label>
+<b id="wd"></b><span class="tag" id="rob" style="display:none">শুধু দেখার অনুমতি</span>
+<button id="li">লগআউট</button><button id="th" style="margin-left:auto">Dark/Light</button>
+</div>
+
+<div class="sum" id="sum"></div>
+
+<div class="card" id="list"></div>
+
+<div class="lg"><span><i style="background:var(--g)"></i>উপস্থিত</span><span><i style="background:var(--b)"></i>অফ ডে-তে ডিউটি</span><span><i style="background:var(--r)"></i>অনুপস্থিত</span><span><i style="background:var(--y)"></i>অফ ডে</span></div>
+
+<div class="card" id="ac" style="margin-top:12px">
+<b>নতুন কর্মী যোগ করুন</b>
+<div class="row" style="margin-top:8px">
+<input id="n" placeholder="নাম">
+<input id="c" placeholder="ID">
+<input id="g" placeholder="Designation">
+<select id="o"></select>
+<button class="pri" id="add">যোগ করুন</button>
+<div class="mt" id="am" style="color:var(--r);width:100%"></div>
+</div>
+</div>
+</div>
+
+<div class="card" id="bk"><b>একসঙ্গে অনেক কর্মী যোগ করুন</b><div class="mt">প্রতি লাইনে: ID, নাম, Designation, অফ ডে (যেমন: 1006, করিম মিয়া, Helper, শুক্রবার)</div><textarea id="bt" rows="5" style="width:100%;margin:8px 0;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px"></textarea><button class="pri" id="bb">যোগ করুন</button> <span class="mt" id="bm"></span></div>
+
+<div class="md on" id="lk" style="background:var(--bg);z-index:30"><div class="bx"><b>Shift Attendance Monitor</b><p class="mt" style="margin:6px 0 12px">দেখতে বা এডিট করতে পাসওয়ার্ড দিন</p><input id="lp" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password" style="width:100%;margin-bottom:8px"><button class="pri" id="lb" style="width:100%">প্রবেশ করুন</button><div class="mt" id="le" style="color:var(--r);margin-top:8px"></div></div></div>
+
+<div class="md" id="pp"><div class="bx"><b id="pt"></b><div id="pb" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="pc">বন্ধ করুন</button></div></div></div>
+
+<div class="md" id="md"><div class="bx"><p id="mt"></p><div class="row" style="justify-content:flex-end"><button id="no">বাতিল</button><button class="pri" id="yes" style="background:var(--r);border-color:var(--r)">হ্যাঁ</button></div></div></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+/* ===== এখানে আপনার Firebase তথ্য বসান ===== */
+const CFG={apiKey:"AIzaSyBHvO9GTEdvj2hjkD3wtBg0zfAH6oUdd9s",authDomain:"shift-attendance-8f4e5.firebaseapp.com",projectId:"shift-attendance-8f4e5",appId:"1:273284892344:web:5d9ce0f60494aa2cf7964d"};
+/* পাসওয়ার্ডের জন্য ভেতরের দুটি ইমেইল। এগুলো আসল ইমেইল না হলেও চলবে, কিন্তু Firebase-এ ঠিক এই ইমেইল দিয়েই user বানাতে হবে */
+const VIEW_EMAIL="viewer@shiftpass.local",EDIT_EMAIL="editor@shiftpass.local";
+/* ======================================== */
+
+const $=id=>document.getElementById(id);
+const D=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+const app=initializeApp(CFG),db=getFirestore(app),auth=getAuth(app);
+let S={workers:[],att:{}},user=null,pend=null,step=0,ps=null,unA=null;
+const canW=()=>!!user&&user.email===EDIT_EMAIL;
+const fail=()=>alert("সংরক্ষণ হয়নি। আপনার এডিট অনুমতি আছে কিনা দেখুন।");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+$("dt").value=today();
+$("o").innerHTML='<option value="">অফ ডে বাছুন</option>'+D.map((d,i)=>`<option value="${i}">${d}</option>`).join("");
+const dow=()=>{const p=$("dt").value.split("-");return new Date(+p[0],+p[1]-1,+p[2]).getDay()};
+const cur=()=>S.att[$("dt").value]||(S.att[$("dt").value]={});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const srt=()=>S.workers.sort((x,y)=>String(x.c).localeCompare(String(y.c),undefined,{numeric:true}));
+
+function render(){
+ srt();const a=cur(),d=dow(),ed=canW();
+ document.body.classList.toggle("ro",!ed);
+ $("rob").style.display=ed?"none":"inline-block";
+ $("wd").textContent=D[d];
+ let p=0,pb=0,ab=0,of=0;
+ S.workers.forEach(w=>{const s=a[w.id];if(s==="P"){p++;if(w.o===d)pb++}else if(s==="A")ab++;else if(s==="O")of++});
+ const tot=S.workers.length,pct=tot?Math.round(p/tot*100):0;
+ $("sum").innerHTML=[["মোট কর্মী",tot,"T"],["উপস্থিত",p,"P"],["অফ ডে-তে ডিউটি",pb,"B"],["অনুপস্থিত",ab,"A"],["অফ ডে",of,"O"],["উপস্থিতি %",pct+"%",""]].map(x=>`<div class="s${x[2]?" clk":""}" data-k="${x[2]}"><b>${x[1]}</b><span>${x[0]}${x[2]?" ▾":""}</span></div>`).join("");
+ $("list").innerHTML=tot?S.workers.map((w,i)=>{const s=a[w.id],ob=w.o===d;
+  return `<div class="wk"><div class="sl">${i+1}</div><div class="in"><div class="nm">${esc(w.n)}${ob?'<span class="tag">আজ অফ ডে</span>':""}</div><div class="mt">ID: ${esc(w.c||"-")} · ${esc(w.g||"-")} · অফ ডে: ${D[w.o]}</div></div><div class="st"><button data-s="P" data-w="${w.id}" class="${s==="P"?"on":""} ${ob?"ob":""}">উপস্থিত</button><button data-s="A" data-w="${w.id}" class="${s==="A"?"on":""}">অনুপস্থিত</button><button data-s="O" data-w="${w.id}" class="${s==="O"?"on":""}">অফ ডে</button><button class="x" data-del="${w.id}" title="বাদ দিন" aria-label="বাদ দিন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div></div>`}).join(""):'<div class="em">কোনো কর্মী নেই।</div>';
+}
+
+$("list").onclick=e=>{if(!canW())return;const t=e.target;
+ if(t.dataset.s)askSt(t.dataset.w,t.dataset.s);
+ if(t.dataset.del)ask(t.dataset.del)};
+function askSt(id,s){const w=S.workers.find(x=>x.id===id),old=cur()[id];pend=id;ps=s;step=0;
+ const N={P:"উপস্থিত",A:"অনুপস্থিত",O:"অফ ডে"};
+ $("yes").style.background="var(--pr)";$("yes").style.borderColor="var(--pr)";
+ $("mt").textContent=old===s?w.n+" এর “"+N[s]+"” চিহ্ন মুছে ফেলবেন?":w.n+" কে “"+N[s]+"” করবেন?";
+ $("md").classList.add("on")}
+function ask(id){$("yes").style.background="var(--r)";$("yes").style.borderColor="var(--r)";pend=id;step=1;const w=S.workers.find(x=>x.id===id);$("mt").textContent="আপনি কি নিশ্চিত যে "+w.n+" (ID: "+w.c+") কে তালিকা থেকে বাদ দিতে চান?";$("md").classList.add("on")}
+$("no").onclick=()=>{$("md").classList.remove("on");pend=null};
+$("yes").onclick=()=>{
+ if(step===0){const dd=$("dt").value,id=pend,nv=cur()[id]===ps?"":ps;pend=null;$("md").classList.remove("on");setDoc(doc(db,"att",dd,"rec",id),{s:nv}).catch(fail);return}
+ if(step===1){step=2;const w=S.workers.find(x=>x.id===pend);$("mt").textContent="চূড়ান্ত নিশ্চিতকরণ: "+w.n+" কে বাদ দিলে পরের সবার সিরিয়াল এক ঘর এগিয়ে আসবে। বাদ দেবেন?";return}
+ const id=pend;pend=null;$("md").classList.remove("on");deleteDoc(doc(db,"workers",id)).catch(fail)};
+
+$("add").onclick=()=>{if(!canW())return;const n=$("n").value.trim(),c=$("c").value.trim(),g=$("g").value.trim(),o=$("o").value,m=$("am");
+ if(!n||!c||!g||o===""){m.textContent="নাম, ID, Designation আর অফ ডে সবগুলো দিন।";return}
+ if(S.workers.some(w=>String(w.c)===c)){m.textContent="এই ID আগে থেকেই আছে।";return}
+ setDoc(doc(db,"workers","w"+Date.now()),{n:n,c:c,g:g,o:+o}).then(()=>{m.textContent="";$("n").value="";$("c").value="";$("g").value="";$("o").value=""}).catch(fail)};
+
+$("bb").onclick=async()=>{if(!canW())return;const m=$("bm"),have=new Set(S.workers.map(w=>String(w.c)));let ok=0,sk=0,bad=0;const b=writeBatch(db);
+ $("bt").value.split("\n").forEach((ln,i)=>{const p=ln.split(/[,\t]/).map(x=>x.trim());
+  if(p.length<4||!p[0]||!p[1]||!p[2]){if(ln.trim())bad++;return}
+  const o=D.findIndex(x=>x===p[3]||x.replace("বার","")===p[3]);
+  if(o<0){bad++;return}if(have.has(p[0])){sk++;return}
+  have.add(p[0]);b.set(doc(db,"workers","w"+Date.now()+"_"+i),{c:p[0],n:p[1],g:p[2],o:o});ok++});
+ try{if(ok)await b.commit();if(!bad)$("bt").value="";m.textContent=ok+" জন যোগ হয়েছে"+(sk?", "+sk+" জনের ID আগে থেকে ছিল":"")+(bad?", "+bad+" লাইনে ভুল (ঠিক করে আবার দিন)":"")}catch(e){m.textContent="সংরক্ষণ হয়নি। এডিট অনুমতি দেখুন।"}};
+
+const TT={T:"মোট কর্মী",P:"উপস্থিত",B:"অফ ডে-তে ডিউটি",A:"অনুপস্থিত",O:"অফ ডে"};
+$("sum").onclick=e=>{const el=e.target.closest(".s");if(!el||!el.dataset.k)return;const k=el.dataset.k,a=cur(),d=dow(),g={};let n=0;
+ S.workers.forEach(w=>{const s=a[w.id];const ok=k==="T"||(k==="P"&&s==="P")||(k==="B"&&s==="P"&&w.o===d)||(k==="A"&&s==="A")||(k==="O"&&s==="O");if(ok){const q=w.g||"অনির্ধারিত";g[q]=(g[q]||0)+1;n++}});
+ const ks=Object.keys(g);
+ $("pt").textContent=TT[k]+" — পদ অনুযায়ী ("+$("dt").value+")";
+ $("pb").innerHTML=ks.length?ks.map(q=>`<div class="dr"><span>${esc(q)}</span><b>${g[q]} জন</b></div>`).join("")+`<div class="dt2"><span>মোট</span><span>${n} জন</span></div>`:'<div class="em">কেউ নেই</div>';
+ $("pp").classList.add("on")};
+$("pc").onclick=()=>$("pp").classList.remove("on");
+$("pp").onclick=e=>{if(e.target===$("pp"))$("pp").classList.remove("on")};
+$("th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+
+let unW=null;
+function subAtt(){if(unA)unA();unA=null;if(!user)return;const dd=$("dt").value;
+ unA=onSnapshot(collection(db,"att",dd,"rec"),s=>{const m={};s.forEach(x=>{m[x.id]=x.data().s});S.att[dd]=m;render()},()=>{})}
+function startW(){if(unW)return;unW=onSnapshot(collection(db,"workers"),s=>{S.workers=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{$("list").innerHTML='<div class="em">ডেটা লোড হয়নি। Firebase তথ্য আর rules ঠিক আছে কিনা দেখুন।</div>'})}
+function stopAll(){if(unW)unW();if(unA)unA();unW=unA=null;S={workers:[],att:{}}}
+$("dt").onchange=()=>{subAtt();render()};
+async function doLogin(){const pw=$("lp").value,m=$("le");if(!pw){m.textContent="পাসওয়ার্ড দিন।";return}
+ m.textContent="অপেক্ষা করুন...";
+ for(const em of [VIEW_EMAIL,EDIT_EMAIL]){
+  try{await signInWithEmailAndPassword(auth,em,pw);$("lp").value="";m.textContent="";return}
+  catch(e){
+   if(e.code==="auth/network-request-failed"){m.textContent="ইন্টারনেট সংযোগ দেখুন।";return}
+   if(e.code==="auth/too-many-requests"){m.textContent="অনেকবার ভুল হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";return}
+   if(!["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-login-credentials"].includes(e.code)){m.textContent="লগইন হয়নি। কারণ: "+(e.code||e.message);return}}}
+ m.textContent="পাসওয়ার্ড ভুল।"}
+$("lb").onclick=doLogin;$("lp").onkeydown=e=>{if(e.key==="Enter")doLogin()};
+$("li").onclick=()=>{if(confirm("লগআউট করবেন? আবার পাসওয়ার্ড লাগবে।"))signOut(auth)};
+onAuthStateChanged(auth,u=>{
+ if(u&&(u.email===VIEW_EMAIL||u.email===EDIT_EMAIL)){user=u;$("lk").classList.remove("on");$("rob").textContent="শুধু দেখার অনুমতি";startW();subAtt()}
+ else{user=null;stopAll();$("lk").classList.add("on")}
+ render()});
+render();
+</script>
+</body>
+</html>
