@@ -133,7 +133,7 @@ function render(){
  $("dtx").textContent=fd($("dt").value);$("wd").textContent=D[d];$("shs").innerHTML=["A","B","C"].map(x=>`<button data-sh="${x}" title="SHIFT-${x}" class="${SH===x?"on":""}">${x}</button>`).join("");
  let p=0,pb=0,ab=0,of=0;
  S.workers.forEach(w=>{const s=a[w.id];if(s==="P"){p++;if(w.o===d)pb++}else if(s==="A")ab++;else if(s==="O")of++});
- const tot=S.workers.length,pct=tot?Math.round(p/tot*100):0;
+ const tot=S.workers.length,pct=(tot-of)>0?Math.round(p/(tot-of)*100):0;
  $("sum").innerHTML=[["মোট কর্মী",tot,"T"],["উপস্থিত",p,"P"],["অফ ডে-তে ডিউটি",pb,"B"],["অনুপস্থিত",ab,"A"],["অফ ডে",of,"O"],["উপস্থিতি %",pct+"%",""]].map(x=>`<div class="s${x[2]?" clk":""}" data-k="${x[2]}"><b>${x[1]}</b><span>${x[0]}${x[2]?" ▾":""}</span></div>`).join("");
  $("list").innerHTML=tot?S.workers.map((w,i)=>{const s=a[w.id],ob=w.o===d;
   return `<div class="wk"><div class="sl">${i+1}</div><div class="in"><div class="nm">${esc(w.n)}${ob?'<span class="tag">আজ অফ ডে</span>':""}</div><div class="mt">ID: ${esc(w.c||"-")} · ${esc(w.g||"-")} · অফ ডে: ${D[w.o]}</div></div><div class="st"><button data-s="P" data-w="${w.id}" class="${s==="P"?"on":""} ${ob?"ob":""}">উপস্থিত</button><button data-s="A" data-w="${w.id}" class="${s==="A"?"on":""}">অনুপস্থিত</button><button data-s="O" data-w="${w.id}" class="${s==="O"?"on":""}">অফ ডে</button><button class="x" data-del="${w.id}" title="বাদ দিন" aria-label="বাদ দিন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div></div>`}).join(""):'<div class="em">কোনো কর্মী নেই।</div>';
@@ -202,7 +202,7 @@ function sumRep(r){const c={};let tot=0;
  r.rows.forEach(x=>{if(stc(x)==="P"){const k=String(x.g||"অনির্ধারিত").trim().toUpperCase();c[k]=(c[k]||0)+1;tot++}});
  const ks=Object.keys(c).sort((a,b)=>{const i=ORD.indexOf(a),j=ORD.indexOf(b);return(i<0?99:i)-(j<0?99:j)});
  const a=r.rows.filter(x=>stc(x)==="A").length,o=r.rows.filter(x=>stc(x)==="O").length;return{c:c,ks:ks,tot:tot,a:a,o:o}}
-const pct=(r,m)=>r.rows.length?String(Math.round(m.tot/r.rows.length*1000)/10):"0";
+const pct=(r,m)=>{const t=r.rows.length-m.o;return t>0?String(Math.round(m.tot/t*1000)/10):"0"};
 function repText(r){const m=sumRep(r);
  const L=r.rows.map(x=>{const t=stc(x);const w=t==="P"?(x.dty?"Present (অফ ডে ডিউটি)":"Present"):t==="A"?"Absent":t==="O"?"OFF DAY":"NOT MARKED";return x.sl+". "+x.n+" ["+x.c+"] ("+x.o+") = "+w});
  return "SHIFT-"+(r.sh||"A")+" · "+fd(r.date)+"\n\n"+L.join("\n")+"\n\nPRESENT:\n"+m.ks.map(k=>k+"= "+pad2(m.c[k])).join("\n")+"\nTOTAL PRESENT= "+pad2(m.tot)+"\nABSENT= "+pad2(m.a)+"\nOFFDAY= "+pad2(m.o)+"\nPRESENT PERCENTAGE= "+pct(r,m)+"%"}
