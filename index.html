@@ -19,7 +19,7 @@ input{flex:1;min-width:110px}
 button{cursor:pointer}
 .pri{background:var(--pr);color:#fff;border-color:var(--pr)}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-@media(min-width:600px){.sum{grid-template-columns:repeat(6,1fr)}}
+@media(min-width:600px){.sum{grid-template-columns:repeat(7,1fr)}}
 .s{text-align:center;padding:8px 4px;border-radius:10px;border:1px solid var(--bd);background:var(--card)}
 .s b{display:block;font-size:22px}.s span{font-size:12px;color:var(--mu)}
 .wk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--bd);padding:10px 0}
@@ -38,6 +38,8 @@ button{cursor:pointer}
 .x{color:var(--r);padding:5px 6px;line-height:0;border-color:transparent;background:none}.x svg{width:16px;height:16px;pointer-events:none}
 .em{color:var(--mu);text-align:center;padding:16px}
 .clk{cursor:pointer}
+:root{--pu:#7c3aed}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pu:#9a6bff}}:root[data-theme="dark"]{--pu:#9a6bff}
+.st button.on[data-s=L]{background:var(--pu)}
 .dp{position:relative;display:inline-flex;gap:6px;align-items:center;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;background:var(--card);cursor:pointer}.dp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;cursor:pointer}
 #shs button{padding:6px 10px;font-weight:700}#shs button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
 #bk{max-width:872px;width:calc(100% - 28px);margin:0 auto 12px}
@@ -72,7 +74,7 @@ button{cursor:pointer}
 
 <div class="card row" id="sv"><button class="pri" id="sb">সেভ করুন (রিপোর্ট বানান)</button><button id="rv">সংরক্ষিত রিপোর্ট</button><span class="mt" id="sm"></span></div>
 
-<div class="lg"><span><i style="background:var(--g)"></i>উপস্থিত</span><span><i style="background:var(--b)"></i>অফ ডে-তে ডিউটি</span><span><i style="background:var(--r)"></i>অনুপস্থিত</span><span><i style="background:var(--y)"></i>অফ ডে</span></div>
+<div class="lg"><span><i style="background:var(--g)"></i>উপস্থিত</span><span><i style="background:var(--b)"></i>অফ ডে-তে ডিউটি</span><span><i style="background:var(--r)"></i>অনুপস্থিত</span><span><i style="background:var(--y)"></i>অফ ডে</span><span><i style="background:var(--pu)"></i>ছুটি</span></div>
 
 <div class="card" id="ac" style="margin-top:12px">
 <b>নতুন কর্মী যোগ করুন</b>
@@ -115,6 +117,8 @@ const D=["রবিবার","সোমবার","মঙ্গলবার","�
 const app=initializeApp(CFG),db=getFirestore(app),auth=getAuth(app);
 let S={workers:[],att:{}},user=null,pend=null,step=0,ps=null,unA=null;
 const canW=()=>!!user&&user.email===EDIT_EMAIL;
+const LVI=["792","1391","1430","1529","2099","2352"],LVD=["S.A.E","OPERATOR","ASST. OPERATOR","ASST OPERATOR"];
+const canLv=w=>LVD.includes(String(w.g||"").trim().toUpperCase())||LVI.includes(String(w.c).trim());
 const fd=s=>String(s).split("-").reverse().join("/");
 let SH="A";const akey=(dd,sh)=>sh==="A"?dd:dd+"-"+sh;
 const fail=()=>alert("সংরক্ষণ হয়নি। আপনার এডিট অনুমতি আছে কিনা দেখুন।");
@@ -131,19 +135,19 @@ function render(){
  document.body.classList.toggle("ro",!ed);
  $("rob").style.display=ed?"none":"inline-block";
  $("dtx").textContent=fd($("dt").value);$("wd").textContent=D[d];$("shs").innerHTML=["A","B","C"].map(x=>`<button data-sh="${x}" title="SHIFT-${x}" class="${SH===x?"on":""}">${x}</button>`).join("");
- let p=0,pb=0,ab=0,of=0;
- S.workers.forEach(w=>{const s=a[w.id];if(s==="P"){p++;if(w.o===d)pb++}else if(s==="A")ab++;else if(s==="O")of++});
- const tot=S.workers.length,pct=(tot-of)>0?Math.round(p/(tot-of)*100):0;
- $("sum").innerHTML=[["মোট কর্মী",tot,"T"],["উপস্থিত",p,"P"],["অফ ডে-তে ডিউটি",pb,"B"],["অনুপস্থিত",ab,"A"],["অফ ডে",of,"O"],["উপস্থিতি %",pct+"%",""]].map(x=>`<div class="s${x[2]?" clk":""}" data-k="${x[2]}"><b>${x[1]}</b><span>${x[0]}${x[2]?" ▾":""}</span></div>`).join("");
+ let p=0,pb=0,ab=0,of=0,lv=0;
+ S.workers.forEach(w=>{const s=a[w.id];if(s==="P"){p++;if(w.o===d)pb++}else if(s==="A")ab++;else if(s==="O")of++;else if(s==="L")lv++});
+ const tot=S.workers.length,pct=(tot-of-lv)>0?Math.round(p/(tot-of-lv)*100):0;
+ $("sum").innerHTML=[["মোট কর্মী",tot,"T"],["উপস্থিত",p,"P"],["অফ ডে-তে ডিউটি",pb,"B"],["অনুপস্থিত",ab,"A"],["অফ ডে",of,"O"],["ছুটি",lv,"L"],["উপস্থিতি %",pct+"%",""]].map(x=>`<div class="s${x[2]?" clk":""}" data-k="${x[2]}"><b>${x[1]}</b><span>${x[0]}${x[2]?" ▾":""}</span></div>`).join("");
  $("list").innerHTML=tot?S.workers.map((w,i)=>{const s=a[w.id],ob=w.o===d;
-  return `<div class="wk"><div class="sl">${i+1}</div><div class="in"><div class="nm">${esc(w.n)}${ob?'<span class="tag">আজ অফ ডে</span>':""}</div><div class="mt">ID: ${esc(w.c||"-")} · ${esc(w.g||"-")} · অফ ডে: ${D[w.o]}</div></div><div class="st"><button data-s="P" data-w="${w.id}" class="${s==="P"?"on":""} ${ob?"ob":""}">উপস্থিত</button><button data-s="A" data-w="${w.id}" class="${s==="A"?"on":""}">অনুপস্থিত</button><button data-s="O" data-w="${w.id}" class="${s==="O"?"on":""}">অফ ডে</button><button class="x" data-del="${w.id}" title="বাদ দিন" aria-label="বাদ দিন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div></div>`}).join(""):'<div class="em">কোনো কর্মী নেই।</div>';
+  return `<div class="wk"><div class="sl">${i+1}</div><div class="in"><div class="nm">${esc(w.n)}${ob?'<span class="tag">আজ অফ ডে</span>':""}</div><div class="mt">ID: ${esc(w.c||"-")} · ${esc(w.g||"-")} · অফ ডে: ${D[w.o]}</div></div><div class="st"><button data-s="P" data-w="${w.id}" class="${s==="P"?"on":""} ${ob?"ob":""}">উপস্থিত</button><button data-s="A" data-w="${w.id}" class="${s==="A"?"on":""}">অনুপস্থিত</button><button data-s="O" data-w="${w.id}" class="${s==="O"?"on":""}">অফ ডে</button>${canLv(w)?`<button data-s="L" data-w="${w.id}" class="${s==="L"?"on":""}">ছুটি</button>`:""}<button class="x" data-del="${w.id}" title="বাদ দিন" aria-label="বাদ দিন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div></div>`}).join(""):'<div class="em">কোনো কর্মী নেই।</div>';
 }
 
 $("list").onclick=e=>{if(!canW())return;const t=e.target;
  if(t.dataset.s)askSt(t.dataset.w,t.dataset.s);
  if(t.dataset.del)ask(t.dataset.del)};
 function askSt(id,s){const w=S.workers.find(x=>x.id===id),old=cur()[id];pend=id;ps=s;step=0;
- const N={P:"উপস্থিত",A:"অনুপস্থিত",O:"অফ ডে"};
+ const N={P:"উপস্থিত",A:"অনুপস্থিত",O:"অফ ডে",L:"ছুটি"};
  $("yes").style.background="var(--pr)";$("yes").style.borderColor="var(--pr)";
  $("mt").textContent=old===s?w.n+" এর “"+N[s]+"” চিহ্ন মুছে ফেলবেন?":w.n+" কে “"+N[s]+"” করবেন?";
  $("md").classList.add("on")}
@@ -168,9 +172,9 @@ $("bb").onclick=async()=>{if(!canW())return;const m=$("bm"),have=new Set(S.worke
   have.add(p[0]);b.set(doc(db,"workers","w"+Date.now()+"_"+i),{c:p[0],n:p[1],g:p[2],o:o});ok++});
  try{if(ok)await b.commit();if(!bad)$("bt").value="";m.textContent=ok+" জন যোগ হয়েছে"+(sk?", "+sk+" জনের ID আগে থেকে ছিল":"")+(bad?", "+bad+" লাইনে ভুল (ঠিক করে আবার দিন)":"")}catch(e){m.textContent="সংরক্ষণ হয়নি। এডিট অনুমতি দেখুন।"}};
 
-const TT={T:"মোট কর্মী",P:"উপস্থিত",B:"অফ ডে-তে ডিউটি",A:"অনুপস্থিত",O:"অফ ডে"};
+const TT={T:"মোট কর্মী",P:"উপস্থিত",B:"অফ ডে-তে ডিউটি",A:"অনুপস্থিত",O:"অফ ডে",L:"ছুটি"};
 $("sum").onclick=e=>{const el=e.target.closest(".s");if(!el||!el.dataset.k)return;const k=el.dataset.k,a=cur(),d=dow(),g={};let n=0;
- S.workers.forEach(w=>{const s=a[w.id];const ok=k==="T"||(k==="P"&&s==="P")||(k==="B"&&s==="P"&&w.o===d)||(k==="A"&&s==="A")||(k==="O"&&s==="O");if(ok){const q=w.g||"অনির্ধারিত";g[q]=(g[q]||0)+1;n++}});
+ S.workers.forEach(w=>{const s=a[w.id];const ok=k==="T"||(k==="P"&&s==="P")||(k==="B"&&s==="P"&&w.o===d)||(k==="A"&&s==="A")||(k==="O"&&s==="O")||(k==="L"&&s==="L");if(ok){const q=w.g||"অনির্ধারিত";g[q]=(g[q]||0)+1;n++}});
  const ks=Object.keys(g);
  $("pt").textContent=TT[k]+" — পদ অনুযায়ী ("+fd($("dt").value)+", SHIFT-"+SH+")";
  $("pb").innerHTML=ks.length?ks.map(q=>`<div class="dr"><span>${esc(q)}</span><b>${g[q]} জন</b></div>`).join("")+`<div class="dt2"><span>মোট</span><span>${n} জন</span></div>`:'<div class="em">কেউ নেই</div>';
@@ -179,51 +183,52 @@ $("pc").onclick=()=>$("pp").classList.remove("on");
 $("pp").onclick=e=>{if(e.target===$("pp"))$("pp").classList.remove("on")};
 $("th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
 
-const SN={P:"উপস্থিত",A:"অনুপস্থিত",O:"অফ ডে"};
+const SN={P:"উপস্থিত",A:"অনুপস্থিত",O:"অফ ডে",L:"ছুটি"};
 let RP=[];
-function buildRep(){const dd=$("dt").value,a=cur(),d=dow();let p=0,pb=0,ab=0,of=0,um=0;
- const rows=S.workers.map((w,i)=>{const t=a[w.id]||"";if(t==="P"){p++;if(w.o===d)pb++}else if(t==="A")ab++;else if(t==="O")of++;else um++;
+function buildRep(){const dd=$("dt").value,a=cur(),d=dow();let p=0,pb=0,ab=0,of=0,um=0,lv=0;
+ const rows=S.workers.map((w,i)=>{const t=a[w.id]||"";if(t==="P"){p++;if(w.o===d)pb++}else if(t==="A")ab++;else if(t==="O")of++;else if(t==="L")lv++;else um++;
   return{sl:i+1,n:w.n,c:w.c,g:w.g,o:D[w.o],st:t?SN[t]:"—",dty:(t==="P"&&w.o===d)?"হ্যাঁ":""}});
- return{date:dd,sh:SH,id:ck(),wd:D[d],total:S.workers.length,p:p,pb:pb,a:ab,o:of,um:um,rows:rows,at:Date.now()}}
+ return{date:dd,sh:SH,id:ck(),wd:D[d],total:S.workers.length,p:p,pb:pb,a:ab,o:of,l:lv,um:um,rows:rows,at:Date.now()}}
 async function saveRep(){const r=buildRep();
  try{await setDoc(doc(db,"reports",r.id),r);$("sm").textContent="✔ "+fd(r.date)+" SHIFT-"+r.sh+" এর রিপোর্ট সেভ হয়েছে";RP=[r];$("rp").classList.add("on");showRep(0);$("rbk").style.display="none"}catch(e){fail()}}
 $("sb").onclick=()=>{if(!canW())return;const r=buildRep();step=3;pend=null;
  $("yes").style.background="var(--pr)";$("yes").style.borderColor="var(--pr)";
- $("mt").textContent=fd(r.date)+" ("+r.wd+") SHIFT-"+r.sh+" এর হাজিরা রিপোর্ট সেভ করবেন? উপস্থিত "+r.p+", অনুপস্থিত "+r.a+", অফ ডে "+r.o+(r.um?", status দেওয়া হয়নি "+r.um+" জনের":"")+"। আগে সেভ করা থাকলে এটা তার জায়গায় বসবে।";
+ $("mt").textContent=fd(r.date)+" ("+r.wd+") SHIFT-"+r.sh+" এর হাজিরা রিপোর্ট সেভ করবেন? উপস্থিত "+r.p+", অনুপস্থিত "+r.a+", অফ ডে "+r.o+", ছুটি "+r.l+(r.um?", status দেওয়া হয়নি "+r.um+" জনের":"")+"। আগে সেভ করা থাকলে এটা তার জায়গায় বসবে।";
  $("md").classList.add("on")};
 function listRep(){$("rt").textContent="সংরক্ষিত রিপোর্ট";$("rbk").style.display="none";
- $("rb").innerHTML=RP.length?RP.map((r,i)=>`<div class="dr"><span><b>${fd(r.date)}</b> · ${r.wd} · SHIFT-${r.sh||"A"}<br><small class="mt">উপস্থিত ${r.p} · অনুপস্থিত ${r.a} · অফ ডে ${r.o}</small></span><button data-v="${i}">দেখুন</button></div>`).join(""):'<div class="em">এখনো কোনো রিপোর্ট সেভ হয়নি।</div>'}
+ $("rb").innerHTML=RP.length?RP.map((r,i)=>`<div class="dr"><span><b>${fd(r.date)}</b> · ${r.wd} · SHIFT-${r.sh||"A"}<br><small class="mt">উপস্থিত ${r.p} · অনুপস্থিত ${r.a} · অফ ডে ${r.o} · ছুটি ${r.l||0}</small></span><button data-v="${i}">দেখুন</button></div>`).join(""):'<div class="em">এখনো কোনো রিপোর্ট সেভ হয়নি।</div>'}
 $("rv").onclick=async()=>{$("rt").textContent="সংরক্ষিত রিপোর্ট";$("rbk").style.display="none";$("rb").innerHTML='<div class="em">লোড হচ্ছে...</div>';$("rp").classList.add("on");
  try{const q=await getDocs(query(collection(db,"reports"),orderBy("date","desc"),limit(60)));RP=q.docs.map(x=>x.data()).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(a.sh||"A").localeCompare(String(b.sh||"A")));listRep()}catch(e){$("rb").innerHTML='<div class="em">রিপোর্ট লোড হয়নি।</div>'}};
 const ORD=["S.A.E","FOREMAN","OPERATOR","ASST. OPERATOR","HELPER","CLEANER"];
 const pad2=n=>String(n).padStart(2,"0");
-const stc=x=>x.st==="উপস্থিত"?"P":x.st==="অনুপস্থিত"?"A":x.st==="অফ ডে"?"O":"";
+const stc=x=>x.st==="উপস্থিত"?"P":x.st==="অনুপস্থিত"?"A":x.st==="অফ ডে"?"O":x.st==="ছুটি"?"L":"";
 function sumRep(r){const c={};let tot=0;
  r.rows.forEach(x=>{if(stc(x)==="P"){const k=String(x.g||"অনির্ধারিত").trim().toUpperCase();c[k]=(c[k]||0)+1;tot++}});
  const ks=Object.keys(c).sort((a,b)=>{const i=ORD.indexOf(a),j=ORD.indexOf(b);return(i<0?99:i)-(j<0?99:j)});
- const a=r.rows.filter(x=>stc(x)==="A").length,o=r.rows.filter(x=>stc(x)==="O").length;return{c:c,ks:ks,tot:tot,a:a,o:o}}
-const pct=(r,m)=>{const t=r.rows.length-m.o;return t>0?String(Math.round(m.tot/t*1000)/10):"0"};
+ const a=r.rows.filter(x=>stc(x)==="A").length,o=r.rows.filter(x=>stc(x)==="O").length,l=r.rows.filter(x=>stc(x)==="L").length;return{c:c,ks:ks,tot:tot,a:a,o:o,l:l}}
+const pct=(r,m)=>{const t=r.rows.length-m.o-m.l;return t>0?String(Math.round(m.tot/t*1000)/10):"0"};
 function repText(r){const m=sumRep(r);
- const L=r.rows.map(x=>{const t=stc(x);const w=t==="P"?(x.dty?"Present (অফ ডে ডিউটি)":"Present"):t==="A"?"Absent":t==="O"?"OFF DAY":"NOT MARKED";return x.sl+". "+x.n+" ["+x.c+"] ("+x.o+") = "+w});
- return "SHIFT-"+(r.sh||"A")+" · "+fd(r.date)+"\n\n"+L.join("\n")+"\n\nPRESENT:\n"+m.ks.map(k=>k+"= "+pad2(m.c[k])).join("\n")+"\nTOTAL PRESENT= "+pad2(m.tot)+"\nABSENT= "+pad2(m.a)+"\nOFFDAY= "+pad2(m.o)+"\nPRESENT PERCENTAGE= "+pct(r,m)+"%"}
-function bdg(x,pr){const C=pr?{g:"#1a9a52",b:"#2a7de1",r:"#d92d20",y:"#e0a800",m:"#667085"}:{g:"var(--g)",b:"var(--b)",r:"var(--r)",y:"var(--y)",m:"var(--mu)"};const t=stc(x);
+ const L=r.rows.map(x=>{const t=stc(x);const w=t==="P"?(x.dty?"Present (অফ ডে ডিউটি)":"Present"):t==="A"?"Absent":t==="O"?"OFF DAY":t==="L"?"LEAVE":"NOT MARKED";return x.sl+". "+x.n+" ["+x.c+"] ("+x.o+") = "+w});
+ return "SHIFT-"+(r.sh||"A")+" · "+fd(r.date)+"\n\n"+L.join("\n")+"\n\nPRESENT:\n"+m.ks.map(k=>k+"= "+pad2(m.c[k])).join("\n")+"\nTOTAL PRESENT= "+pad2(m.tot)+"\nABSENT= "+pad2(m.a)+"\nOFFDAY= "+pad2(m.o)+"\nLEAVE= "+pad2(m.l)+"\nPRESENT PERCENTAGE= "+pct(r,m)+"%"}
+function bdg(x,pr){const C=pr?{g:"#1a9a52",b:"#2a7de1",r:"#d92d20",y:"#e0a800",p:"#7c3aed",m:"#667085"}:{g:"var(--g)",b:"var(--b)",r:"var(--r)",y:"var(--y)",p:"var(--pu)",m:"var(--mu)"};const t=stc(x);
  if(t==="P")return x.dty?`<span class="bd" style="background:${C.b}">Present (অফ ডে ডিউটি)</span>`:`<span class="bd" style="background:${C.g}">Present</span>`;
  if(t==="A")return`<span class="bd" style="background:${C.r}">Absent</span>`;
  if(t==="O")return`<span class="bd" style="background:${C.y};color:#222">OFF DAY</span>`;
+ if(t==="L")return`<span class="bd" style="background:${C.p}">LEAVE</span>`;
  return`<span class="bd" style="background:${C.m}">NOT MARKED</span>`}
 async function copyRep(i){const t=repText(RP[i]);
  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}
  const m=$("cm");if(m)m.textContent="কপি হয়েছে ✔"}
 function showRep(i){const r=RP[i],m=sumRep(r);$("rt").textContent=fd(r.date)+" ("+r.wd+") · SHIFT-"+(r.sh||"A");$("rbk").style.display="inline-block";
- $("rb").innerHTML=`<div class="mt">মোট ${r.total} · উপস্থিত ${r.p} (অফ ডে ডিউটি ${r.pb}) · অনুপস্থিত ${r.a} · অফ ডে ${r.o}${r.um?" · দেওয়া হয়নি "+r.um:""}</div><div class="row" style="margin:8px 0"><button class="pri" data-k="${i}">টেক্সট কপি</button><button data-c="${i}">CSV ডাউনলোড</button><button data-p="${i}">প্রিন্ট / PDF</button><span class="mt" id="cm"></span></div><div>${r.rows.map(x=>`<div class="rl">${x.sl}. ${esc(x.n)} [${esc(x.c)}] (${x.o}) = ${bdg(x,false)}</div>`).join("")}</div><div class="rl"><b>PRESENT:</b></div>${m.ks.map(k=>`<div>${esc(k)}= ${pad2(m.c[k])}</div>`).join("")}<div class="rl" style="font-weight:700">TOTAL PRESENT= ${pad2(m.tot)}</div><div style="font-weight:700">ABSENT= ${pad2(m.a)}</div><div style="font-weight:700">OFFDAY= ${pad2(m.o)}</div><div class="rl" style="font-weight:700">PRESENT PERCENTAGE= ${pct(r,m)}%</div>`}
+ $("rb").innerHTML=`<div class="mt">মোট ${r.total} · উপস্থিত ${r.p} (অফ ডে ডিউটি ${r.pb}) · অনুপস্থিত ${r.a} · অফ ডে ${r.o} · ছুটি ${m.l}${r.um?" · দেওয়া হয়নি "+r.um:""}</div><div class="row" style="margin:8px 0"><button class="pri" data-k="${i}">টেক্সট কপি</button><button data-c="${i}">CSV ডাউনলোড</button><button data-p="${i}">প্রিন্ট / PDF</button><span class="mt" id="cm"></span></div><div>${r.rows.map(x=>`<div class="rl">${x.sl}. ${esc(x.n)} [${esc(x.c)}] (${x.o}) = ${bdg(x,false)}</div>`).join("")}</div><div class="rl"><b>PRESENT:</b></div>${m.ks.map(k=>`<div>${esc(k)}= ${pad2(m.c[k])}</div>`).join("")}<div class="rl" style="font-weight:700">TOTAL PRESENT= ${pad2(m.tot)}</div><div style="font-weight:700">ABSENT= ${pad2(m.a)}</div><div style="font-weight:700">OFFDAY= ${pad2(m.o)}</div><div style="font-weight:700">LEAVE= ${pad2(m.l)}</div><div class="rl" style="font-weight:700">PRESENT PERCENTAGE= ${pct(r,m)}%</div>`}
 $("rb").onclick=e=>{const t=e.target;if(t.dataset.v!==undefined)showRep(+t.dataset.v);if(t.dataset.c!==undefined)csvRep(RP[+t.dataset.c]);if(t.dataset.p!==undefined)printRep(RP[+t.dataset.p]);if(t.dataset.k!==undefined)copyRep(+t.dataset.k)};
 $("rbk").onclick=listRep;$("rc").onclick=()=>$("rp").classList.remove("on");
 function csvRep(r){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
- const L=[["তারিখ",fd(r.date),r.wd,"SHIFT-"+(r.sh||"A")],["মোট",r.total,"উপস্থিত",r.p,"অফ ডে-তে ডিউটি",r.pb,"অনুপস্থিত",r.a,"অফ ডে",r.o,"দেওয়া হয়নি",r.um],[],["সিরিয়াল","নাম","ID","Designation","সাপ্তাহিক অফ ডে","অবস্থা","অফ ডে-তে ডিউটি"]].concat(r.rows.map(x=>[x.sl,x.n,x.c,x.g,x.o,x.st,x.dty]));
+ const L=[["তারিখ",fd(r.date),r.wd,"SHIFT-"+(r.sh||"A")],["মোট",r.total,"উপস্থিত",r.p,"অফ ডে-তে ডিউটি",r.pb,"অনুপস্থিত",r.a,"অফ ডে",r.o,"ছুটি",r.l||0,"দেওয়া হয়নি",r.um],[],["সিরিয়াল","নাম","ID","Designation","সাপ্তাহিক অফ ডে","অবস্থা","অফ ডে-তে ডিউটি"]].concat(r.rows.map(x=>[x.sl,x.n,x.c,x.g,x.o,x.st,x.dty]));
  const t="\ufeff"+L.map(l=>l.map(q).join(",")).join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download="hajira-"+fd(r.date).replace(/\//g,"-")+"-"+(r.sh||"A")+".csv";document.body.appendChild(a);a.click();a.remove()}
 function printRep(r){const m=sumRep(r),f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0";document.body.appendChild(f);
- const h=`<html><head><meta charset="utf-8"><title>হাজিরা ${fd(r.date)}</title><style>body{font-family:system-ui,"Noto Sans Bengali",sans-serif;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.l{padding:5px 0;border-bottom:1px solid #ddd;font-size:14px}.bd{color:#fff;border-radius:5px;padding:1px 7px;font-size:12px}</style></head><body><h3>দৈনিক হাজিরা রিপোর্ট — ${fd(r.date)} (${r.wd}) · SHIFT-${r.sh||"A"}</h3>${r.rows.map(x=>`<div class="l">${x.sl}. ${esc(x.n)} [${esc(x.c)}] (${x.o}) = ${bdg(x,true)}</div>`).join("")}<p><b>PRESENT:</b></p>${m.ks.map(k=>`<div>${esc(k)}= ${pad2(m.c[k])}</div>`).join("")}<p><b>TOTAL PRESENT= ${pad2(m.tot)}<br>ABSENT= ${pad2(m.a)}<br>OFFDAY= ${pad2(m.o)}</b></p><p><b>PRESENT PERCENTAGE= ${pct(r,m)}%</b></p></body></html>`;
+ const h=`<html><head><meta charset="utf-8"><title>হাজিরা ${fd(r.date)}</title><style>body{font-family:system-ui,"Noto Sans Bengali",sans-serif;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.l{padding:5px 0;border-bottom:1px solid #ddd;font-size:14px}.bd{color:#fff;border-radius:5px;padding:1px 7px;font-size:12px}</style></head><body><h3>দৈনিক হাজিরা রিপোর্ট — ${fd(r.date)} (${r.wd}) · SHIFT-${r.sh||"A"}</h3>${r.rows.map(x=>`<div class="l">${x.sl}. ${esc(x.n)} [${esc(x.c)}] (${x.o}) = ${bdg(x,true)}</div>`).join("")}<p><b>PRESENT:</b></p>${m.ks.map(k=>`<div>${esc(k)}= ${pad2(m.c[k])}</div>`).join("")}<p><b>TOTAL PRESENT= ${pad2(m.tot)}<br>ABSENT= ${pad2(m.a)}<br>OFFDAY= ${pad2(m.o)}<br>LEAVE= ${pad2(m.l)}</b></p><p><b>PRESENT PERCENTAGE= ${pct(r,m)}%</b></p></body></html>`;
  f.contentDocument.open();f.contentDocument.write(h);f.contentDocument.close();
  setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)},300)}
 let unW=null;
