@@ -38,6 +38,7 @@ button{cursor:pointer}
 .x{color:var(--r);padding:5px 6px;line-height:0;border-color:transparent;background:none}.x svg{width:16px;height:16px;pointer-events:none}
 .em{color:var(--mu);text-align:center;padding:16px}
 .clk{cursor:pointer}
+.bx{position:relative}.cx{position:absolute;top:6px;right:8px;width:32px;height:32px;padding:0;line-height:1;border:0;background:none;color:var(--r);font-size:20px;font-weight:700}#pt,#rt,#nt{display:block;padding-right:30px}#mt{padding-right:22px}
 :root{--pu:#7c3aed}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pu:#9a6bff}}:root[data-theme="dark"]{--pu:#9a6bff}
 .st button.on[data-s=L]{background:var(--pu)}
 .dp{position:relative;display:inline-flex;gap:6px;align-items:center;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;background:var(--card);cursor:pointer}.dp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;cursor:pointer}
@@ -50,6 +51,7 @@ button{cursor:pointer}
 .dr{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--bd)}
 .dr:first-of-type{border-top:0}
 .dt2{font-weight:700;display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:2px solid var(--bd)}
+.dr.clk{background:rgba(42,125,225,.12);border:1px solid rgba(42,125,225,.4);border-radius:10px;padding:10px 12px;margin-bottom:8px;align-items:center}.dr.clk:active{background:rgba(42,125,225,.28)}.dr.clk span{color:var(--pr);font-weight:600}
 .lg{font-size:12px;color:var(--mu);display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
 .md{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
@@ -93,11 +95,13 @@ button{cursor:pointer}
 
 <div class="md on" id="lk" style="background:var(--bg);z-index:30"><div class="bx"><b>Shift Attendance Monitor</b><p class="mt" style="margin:6px 0 12px">দেখতে বা এডিট করতে পাসওয়ার্ড দিন</p><input id="lp" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password" style="width:100%;margin-bottom:8px"><button class="pri" id="lb" style="width:100%">প্রবেশ করুন</button><div class="mt" id="le" style="color:var(--r);margin-top:8px"></div></div></div>
 
-<div class="md" id="rp"><div class="bx" style="max-width:520px;max-height:85vh;overflow:auto"><b id="rt">সংরক্ষিত রিপোর্ট</b><div id="rb" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="rbk" style="display:none">← তালিকা</button><button id="rc">বন্ধ করুন</button></div></div></div>
+<div class="md" id="rp"><div class="bx" style="max-width:520px"><button class="cx" id="rx" aria-label="বন্ধ করুন">✕</button><div style="max-height:80vh;overflow:auto"><b id="rt">সংরক্ষিত রিপোর্ট</b><div id="rb" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="rbk" style="display:none">← তালিকা</button><button id="rc">বন্ধ করুন</button></div></div></div></div>
 
-<div class="md" id="pp"><div class="bx"><b id="pt"></b><div id="pb" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="pc">বন্ধ করুন</button></div></div></div>
+<div class="md" id="pp"><div class="bx"><button class="cx" id="px" aria-label="বন্ধ করুন">✕</button><b id="pt"></b><div id="pb" style="margin-top:8px"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="pc">বন্ধ করুন</button></div></div></div>
 
-<div class="md" id="md"><div class="bx"><p id="mt"></p><div class="row" style="justify-content:flex-end"><button id="no">বাতিল</button><button class="pri" id="yes" style="background:var(--r);border-color:var(--r)">হ্যাঁ</button></div></div></div>
+<div class="md" id="md"><div class="bx"><button class="cx" id="mx" aria-label="বন্ধ করুন">✕</button><p id="mt"></p><div class="row" style="justify-content:flex-end"><button id="no">বাতিল</button><button class="pri" id="yes" style="background:var(--r);border-color:var(--r)">হ্যাঁ</button></div></div></div>
+
+<div class="md" id="np"><div class="bx" style="max-width:420px"><button class="cx" id="nx" aria-label="বন্ধ করুন">✕</button><b id="nt"></b><div id="nb" style="max-height:60vh;overflow:auto;margin-top:8px"></div></div></div>
 
 <div class="ft">Developed by Shanto<br>© 2026 Shanto</div>
 
@@ -120,7 +124,7 @@ const canW=()=>!!user&&user.email===EDIT_EMAIL;
 const LVI=["792","1391","1430","1529","2099","2352"],LVD=["S.A.E","OPERATOR","ASST. OPERATOR","ASST OPERATOR"];
 const canLv=w=>LVD.includes(String(w.g||"").trim().toUpperCase())||LVI.includes(String(w.c).trim());
 const fd=s=>String(s).split("-").reverse().join("/");
-let SH="A";const akey=(dd,sh)=>sh==="A"?dd:dd+"-"+sh;
+let GL={},GK="";let SH="A";const akey=(dd,sh)=>sh==="A"?dd:dd+"-"+sh;
 const fail=()=>alert("সংরক্ষণ হয়নি। আপনার এডিট অনুমতি আছে কিনা দেখুন।");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 $("dt").value=today();
@@ -173,11 +177,11 @@ $("bb").onclick=async()=>{if(!canW())return;const m=$("bm"),have=new Set(S.worke
  try{if(ok)await b.commit();if(!bad)$("bt").value="";m.textContent=ok+" জন যোগ হয়েছে"+(sk?", "+sk+" জনের ID আগে থেকে ছিল":"")+(bad?", "+bad+" লাইনে ভুল (ঠিক করে আবার দিন)":"")}catch(e){m.textContent="সংরক্ষণ হয়নি। এডিট অনুমতি দেখুন।"}};
 
 const TT={T:"মোট কর্মী",P:"উপস্থিত",B:"অফ ডে-তে ডিউটি",A:"অনুপস্থিত",O:"অফ ডে",L:"ছুটি"};
-$("sum").onclick=e=>{const el=e.target.closest(".s");if(!el||!el.dataset.k)return;const k=el.dataset.k,a=cur(),d=dow(),g={};let n=0;
- S.workers.forEach(w=>{const s=a[w.id];const ok=k==="T"||(k==="P"&&s==="P")||(k==="B"&&s==="P"&&w.o===d)||(k==="A"&&s==="A")||(k==="O"&&s==="O")||(k==="L"&&s==="L");if(ok){const q=w.g||"অনির্ধারিত";g[q]=(g[q]||0)+1;n++}});
+$("sum").onclick=e=>{const el=e.target.closest(".s");if(!el||!el.dataset.k)return;const k=el.dataset.k,a=cur(),d=dow(),g={};GL={};GK=k;let n=0;
+ S.workers.forEach(w=>{const s=a[w.id];const ok=k==="T"||(k==="P"&&s==="P")||(k==="B"&&s==="P"&&w.o===d)||(k==="A"&&s==="A")||(k==="O"&&s==="O")||(k==="L"&&s==="L");if(ok){const q=w.g||"অনির্ধারিত";g[q]=(g[q]||0)+1;(GL[q]=GL[q]||[]).push(w);n++}});
  const ks=Object.keys(g);
  $("pt").textContent=TT[k]+" — পদ অনুযায়ী ("+fd($("dt").value)+", SHIFT-"+SH+")";
- $("pb").innerHTML=ks.length?ks.map(q=>`<div class="dr"><span>${esc(q)}</span><b>${g[q]} জন</b></div>`).join("")+`<div class="dt2"><span>মোট</span><span>${n} জন</span></div>`:'<div class="em">কেউ নেই</div>';
+ $("pb").innerHTML=ks.length?'<div class="mt" style="margin-bottom:8px">পদের ওপর চাপলে নাম দেখাবে</div>'+ks.map(q=>`<div class="dr clk" data-q="${esc(q)}"><span>${esc(q)} ›</span><b>${g[q]} জন</b></div>`).join("")+`<div class="dt2"><span>মোট</span><span>${n} জন</span></div>`:'<div class="em">কেউ নেই</div>';
  $("pp").classList.add("on")};
 $("pc").onclick=()=>$("pp").classList.remove("on");
 $("pp").onclick=e=>{if(e.target===$("pp"))$("pp").classList.remove("on")};
@@ -236,6 +240,15 @@ function subAtt(){if(unA)unA();unA=null;if(!user)return;const dd=ck();
  unA=onSnapshot(collection(db,"att",dd,"rec"),s=>{const m={};s.forEach(x=>{m[x.id]=x.data().s});S.att[dd]=m;render()},()=>{})}
 function startW(){if(unW)return;unW=onSnapshot(collection(db,"workers"),s=>{S.workers=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{$("list").innerHTML='<div class="em">ডেটা লোড হয়নি। Firebase তথ্য আর rules ঠিক আছে কিনা দেখুন।</div>'})}
 function stopAll(){if(unW)unW();if(unA)unA();unW=unA=null;S={workers:[],att:{}}}
+$("px").onclick=()=>$("pp").classList.remove("on");
+$("rx").onclick=()=>$("rp").classList.remove("on");
+$("mx").onclick=()=>$("no").click();
+$("nx").onclick=()=>$("np").classList.remove("on");
+$("np").onclick=e=>{if(e.target===$("np"))$("np").classList.remove("on")};
+$("pb").onclick=e=>{const r=e.target.closest(".dr");if(!r||r.dataset.q===undefined)return;const q=r.dataset.q,L=GL[q]||[];
+ $("nt").textContent=TT[GK]+" — "+q+" ("+L.length+" জন)";
+ $("nb").innerHTML=L.map((w,i)=>`<div class="rl">${i+1}. ${esc(w.n)} [${esc(w.c)}] (${D[w.o]})</div>`).join("");
+ $("np").classList.add("on")};
 $("shs").onclick=e=>{const b=e.target.closest("button");if(!b)return;SH=b.dataset.sh;$("sm").textContent="";subAtt();render()};
 $("dt").onchange=()=>{subAtt();render()};
 async function doLogin(){const pw=$("lp").value,m=$("le");if(!pw){m.textContent="পাসওয়ার্ড দিন।";return}
